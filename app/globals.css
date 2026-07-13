@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+/* Dark mode is controlled by a `.dark` class on <html> (set from the user's
+   saved preference), NOT prefers-color-scheme. Default (no class) is light. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Light theme surfaces. The page is a warm off-white subtly washed with the
+     day's CONTRAST color; cards/buttons/tables stay neutral (bg-white). The
+     first line is a fallback for browsers without color-mix. */
+  --bg-base: #f7f6f4;
+  --background: #f7f6f4;
+  --background: color-mix(in srgb, var(--contrast) 15%, var(--bg-base));
+  --foreground: #1b1b1d;
+  --ink: #1b1b1d; /* primary text */
+  --muted: #8a8a8e; /* secondary text */
+
+  /* Daily rotating palette (set at runtime by <DailyAccent />). Four roles +
+     a derived translucent accent. Independent of light/dark. */
+  --accent: #ae3d54;
+  --accent-complement: #bb8658;
+  --contrast: #3dae97;
+  --contrast-complement: #588dbb;
+  --accent-soft: rgba(174, 61, 84, 0.16);
+
+  /* Shared CARD surface — opaque, stands out from the tinted page background.
+     Every card/block container across the app uses this (see .rounded-xl.border
+     rule below), so they're consistent everywhere. */
+  --card: #ffffff;
+  --card-border: #cdc9c1;
+}
+
+.dark {
+  --bg-base: #0a0a0a;
+  --background: #0a0a0a;
+  --background: color-mix(in srgb, var(--contrast) 9%, var(--bg-base));
+  --foreground: #f4f3f0;
+  --ink: #f4f3f0;
+  --muted: #9a9a9e;
+
+  --card: #18181b; /* zinc-900 */
+  --card-border: #33333a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  background: var(--background);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---- Shared card surface ----
+   Every card/block container in the app is a `.rounded-xl` with a `border`
+   (timeline rows, /modules rows, edit panels, renderer cards,
+   etc.). Give them all the SAME opaque surface + border + subtle depth so they
+   stand out consistently from the tinted page background — instead of each page
+   styling (or forgetting) its own background. These plain rules sit outside
+   Tailwind's layers, so they win over utility classes like `bg-white`.
+   Padding / radius / layout are untouched. */
+.rounded-xl.border,
+.rounded-xl.border-2 {
+  background-color: var(--card);
+  box-shadow: 0 1px 2px rgba(20, 20, 25, 0.06), 0 1px 1px rgba(20, 20, 25, 0.04);
+}
+.dark .rounded-xl.border,
+.dark .rounded-xl.border-2 {
+  box-shadow: none; /* shadows don't read on near-black; the border carries it */
+}
+/* Card border color (also applies to non-card zinc-200 borders for consistency). */
+.border-zinc-200 {
+  border-color: var(--card-border);
+}
+.dark .border-zinc-800 {
+  border-color: var(--card-border);
+}
+
+/* ---- Interior BLOCKS inside a module renderer ----
+   The type renderers draw directly on the tinted page (they are NOT wrapped in
+   a card), so their interior blocks and controls — checklist rows, the binary
+   "Mark done" circle, rating / counter buttons, the timer's direction toggle,
+   the window entry rows — would otherwise show the page tint through a
+   transparent background. Give them all the SAME opaque card surface, at the
+   shared level: any module type (current or future) rendered inside
+   `.module-body` inherits white interior surfaces automatically, with no
+   per-type or per-instance styling.
+
+   Like the rule above, these plain rules sit outside Tailwind's layers, so they
+   win over utility classes. Elements that intentionally carry their own color
+   are left alone: accent-filled buttons and progress-bar tracks have a `bg-*`
+   utility and no border, so they don't match; the outside-window red flag row
+   (`.border-red-300`) and loading spinners (`.animate-spin`) are excluded by
+   hand. This block rule is deliberately scoped to `.module-body` and NOT the
+   whole app: broadening it would repaint things like the timeline's press-state
+   toggle circles. Padding / radius / layout untouched. */
+.module-body :is(.rounded-lg, .rounded-xl, .rounded-full):is(.border, .border-2):not(.border-red-300):not(.animate-spin) {
+  background-color: var(--card);
+}
+/* ---- Form controls, app-wide ----
+   Inputs/textareas/selects default to `bg-transparent`, so on the builder and
+   utility pages (AI Builder, One-Time Task, New/Clone Module, edit panels…)
+   they show the page tint. Pin every one to the card surface. Scoped to
+   `.app-surface`, which wraps EVERY page (see layout.tsx), so this covers all
+   pages, not just module renderers — and is safe because a form field should
+   always sit on the card surface. */
+.app-surface :is(input, textarea, select) {
+  background-color: var(--card);
+}
+
+/* Headings use Space Grotesk everywhere. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading), "Space Grotesk", sans-serif;
+}
+
+/* ---- Type scale (see design spec) ---- */
+.type-h1 {
+  font-family: var(--font-heading), "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.type-h2 {
+  font-family: var(--font-heading), "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 30px;
+  color: var(--ink);
+}
+.type-subtitle {
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.type-card-title {
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 22px;
+  color: var(--ink);
+}
+.type-status {
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--accent);
+}
+.type-meta {
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.type-eyebrow {
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* ---- Standard button: solid accent, bold white, 56px, 14px radius ---- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 20px;
+  transition: opacity 0.15s;
+}
+.btn:active {
+  opacity: 0.9;
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+/* Non-primary interactive surface. RULE: everything that is NOT a primary
+   colored action (Back, Cancel, secondary/confirmation buttons, add-row, etc.)
+   uses this — opaque white card surface, visible border, readable ink text — so
+   it stands out from the tinted page instead of disappearing into it. Same
+   dimensions as .btn so the two pair up side by side. (Defined before .btn-sm so
+   `.btn-secondary.btn-sm` picks up the compact sizing.) */
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--card-border);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 20px;
+  transition: opacity 0.15s;
+}
+.btn-secondary:active {
+  opacity: 0.9;
+}
+.btn-secondary:disabled {
+  opacity: 0.5;
+}
+/* Compact variant keeps the same look at a smaller height for tight rows. */
+.btn-sm {
+  height: 44px;
+  width: auto;
+  padding: 0 1.25rem;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+/* Constrain long-form copy to a comfortable measure. */
+.measure {
+  max-width: 60ch;
+}
+
+/* Overdue-and-incomplete modules glow with the day's accent. */
+@keyframes adhwe-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px var(--accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 16px 2px var(--accent);
+  }
+}
+
+.glow-overdue {
+  border-color: var(--accent) !important;
+  animation: adhwe-glow 1.9s ease-in-out infinite;
+}
+
+/* Accessibility: no motion, but keep a static accent ring so it still reads. */
+@media (prefers-reduced-motion: reduce) {
+  .glow-overdue {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+}
